@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Tareas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .tarea-card {
+            border-left: 5px solid #667eea;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .tarea-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .badge-modulo {
+            font-size: 1.1rem;
+            padding: 8px 15px;
+        }
+        .enlace-item {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .estado-PENDIENTE { border-left-color: #ffc107; }
+        .estado-EN_PROGRESO { border-left-color: #17a2b8; }
+        .estado-COMPLETADA { border-left-color: #28a745; }
+    </style>
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-primary">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">📚 Sistema de Tareas</a>
+        <span class="text-white">Sistemas Distribuidos</span>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <!-- Mensajes de éxito/error -->
+    <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> <span th:text="${mensaje}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle"></i> <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Formulario para crear tarea -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5><i class="fas fa-plus-circle"></i> Nueva Tarea</h5>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/tareas/crear}" method="post" th:object="${nuevaTarea}">
+                <div class="row">
+                    <div class="col-md-2">
+                        <label class="form-label">Módulo/Semana *</label>
+                        <input type="number" class="form-control" th:field="*{modulo}" min="1" max="20" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Título *</label>
+                        <input type="text" class="form-control" th:field="*{titulo}" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Prioridad</label>
+                        <select class="form-select" th:field="*{prioridad}">
+                            <option value="BAJA">Baja</option>
+                            <option value="MEDIA">Media</option>
+                            <option value="ALTA">Alta</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Fecha Entrega</label>
+                        <input type="date" class="form-control" th:field="*{fechaEntrega}">
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <label class="form-label">Descripción</label>
+                        <textarea class="form-control" th:field="*{descripcion}" rows="3"></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary mt-3">
+                    <i class="fas fa-save"></i> Crear Tarea
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lista de tareas -->
+    <h4 class="mb-3"><i class="fas fa-list"></i> Tareas Registradas</h4>
+
+    <div th:if="${#lists.isEmpty(tareas)}" class="alert alert-info">
+        <i class="fas fa-info-circle"></i> No hay tareas registradas. ¡Crea la primera!
+    </div>
+
+    <!-- Tarjetas de tareas -->
+    <div th:each="tarea : ${tareas}" class="card mb-3 tarea-card" th:classappend="'estado-' + ${tarea.estado}">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-1">
+                    <span class="badge bg-primary badge-modulo" th:text="'M' + ${tarea.modulo}">M1</span>
+                </div>
+                <div class="col-md-7">
+                    <h5 class="card-title" th:text="${tarea.titulo}">Título de la tarea</h5>
+                    <p class="card-text text-muted" th:text="${tarea.descripcion}">Descripción</p>
+
+                    <!-- Enlaces -->
+                    <div th:if="${not #lists.isEmpty(tarea.enlaces)}">
+                        <strong>🔗 Enlaces:</strong>
+                        <div th:each="enlace : ${tarea.enlaces}" class="enlace-item mt-2">
+                            <div>
+                                <span class="badge bg-secondary" th:text="${enlace.tipo}">GITHUB</span>
+                                <a th:href="${enlace.url}" target="_blank" th:text="${enlace.url}" class="ms-2">URL</a>
+                                <span th:if="${enlace.descripcion}" class="text-muted ms-2" th:text="'(' + ${enlace.descripcion} + ')'"></span>
+                            </div>
+                            <form th:action="@{/tareas/eliminar-enlace/{id}(id=${enlace.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Eliminar enlace?')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Botón para agregar enlace -->
+                    <button class="btn btn-sm btn-outline-primary mt-2" type="button" data-bs-toggle="collapse" th:data-bs-target="'#enlaceForm' + ${tarea.id}">
+                        <i class="fas fa-link"></i> Agregar Enlace
+                    </button>
+
+                    <!-- Formulario para agregar enlace (colapsable) -->
+                    <div class="collapse mt-2" th:id="'enlaceForm' + ${tarea.id}">
+                        <form th:action="@{/tareas/agregar-enlace/{id}(id=${tarea.id})}" method="post" class="border p-3 rounded bg-light">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label class="form-label">URL *</label>
+                                    <input type="url" name="url" class="form-control" placeholder="https://github.com/..." required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Tipo</label>
+                                    <select name="tipo" class="form-select">
+                                        <option value="GITHUB">GitHub</option>
+                                        <option value="DRIVE">Google Drive</option>
+                                        <option value="YOUTUBE">YouTube</option>
+                                        <option value="DOCS">Documentos</option>
+                                        <option value="OTRO">Otro</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">&nbsp;</label>
+                                    <button type="submit" class="btn btn-primary w-100">Agregar</button>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <label class="form-label">Descripción (opcional)</label>
+                                <input type="text" name="descripcion" class="form-control" placeholder="Repositorio del proyecto...">
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-md-4 text-end">
+                    <div class="mb-2">
+                        <span class="badge bg-info" th:text="${tarea.estado}">PENDIENTE</span>
+                        <span class="badge" th:classappend="${tarea.prioridad.name() == 'ALTA'} ? 'bg-danger' : (${tarea.prioridad.name() == 'MEDIA'} ? 'bg-warning' : 'bg-secondary')"
+                              th:text="${tarea.prioridad}">MEDIA</span>
+                    </div>
+
+                    <div class="mb-2" th:if="${tarea.fechaEntrega}">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar"></i>
+                            <span th:text="${#temporals.format(tarea.fechaEntrega, 'dd/MM/yyyy')}">01/01/2024</span>
+                        </small>
+                    </div>
+
+                    <!-- Cambiar estado -->
+                    <div class="btn-group mb-2" role="group">
+                        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                            Cambiar Estado
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li>
+                                <form th:action="@{/tareas/cambiar-estado/{id}(id=${tarea.id})}" method="post">
+                                    <input type="hidden" name="estado" value="PENDIENTE">
+                                    <button type="submit" class="dropdown-item">Pendiente</button>
+                                </form>
+                            </li>
+                            <li>
+                                <form th:action="@{/tareas/cambiar-estado/{id}(id=${tarea.id})}" method="post">
+                                    <input type="hidden" name="estado" value="EN_PROGRESO">
+                                    <button type="submit" class="dropdown-item">En Progreso</button>
+                                </form>
+                            </li>
+                            <li>
+                                <form th:action="@{/tareas/cambiar-estado/{id}(id=${tarea.id})}" method="post">
+                                    <input type="hidden" name="estado" value="COMPLETADA">
+                                    <button type="submit" class="dropdown-item">Completada</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <!-- Botón editar que NO abre modal, usa un form simple -->
+                        <a th:href="@{/tareas/editar/{id}(id=${tarea.id})}" class="btn btn-sm btn-warning">
+                            <i class="fas fa-edit"></i> Editar
+                        </a>
+                        <form th:action="@{/tareas/eliminar/{id}(id=${tarea.id})}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar esta tarea?')">
+                                <i class="fas fa-trash"></i> Eliminar
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
