@@ -33,7 +33,9 @@
 <body class="bg-light">
 <nav class="navbar navbar-dark bg-primary">
     <div class="container-fluid">
-        <a class="navbar-brand" href="/">📚 Tareas del Curso</a>
+        <a class="navbar-brand" href="/">
+            <img src="/unmsm_logo.png" alt="Volver al inicio" style="height: 30px; margin-right: 5px;">
+            Tareas del Curso</a>
         <span class="text-white">Vista Pública - Solo Lectura</span>
     </div>
 </nav>
@@ -53,7 +55,6 @@
         <i class="fas fa-exclamation-triangle"></i> No hay tareas registradas aún.
     </div>
 
-    <!-- Tarjetas de tareas (solo lectura) -->
     <div th:each="tarea : ${tareas}" class="card mb-3 tarea-card" th:classappend="'estado-' + ${tarea.estado}">
         <div class="card-body">
             <div class="row">
@@ -64,7 +65,6 @@
                     <h5 class="card-title mb-2" th:text="${tarea.titulo}">Título de la tarea</h5>
                     <p class="card-text text-muted mb-3" th:text="${tarea.descripcion}">Descripción</p>
 
-                    <!-- Enlaces (solo lectura) -->
                     <div th:if="${not #lists.isEmpty(tarea.enlaces)}" class="mt-3">
                         <strong><i class="fas fa-link"></i> Enlaces:</strong>
                         <div th:each="enlace : ${tarea.enlaces}" class="enlace-item mt-2">

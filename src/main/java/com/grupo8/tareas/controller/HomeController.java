@@ -14,9 +14,9 @@ public class HomeController {
 
         String[] integrantes = {
                 "Marcos Juarez, Sergio André - 22200176",
-                "Marín - Código",
-                "Ortega - Código",
-                "Tarazona - Código"
+                "Marín Yachachin, Angel - 22200190",
+                "Ortega Sayago, Diego - 22200218",
+                "Tarazona Villar, Ivan Hubel - 22200047"
         };
         model.addAttribute("integrantes", integrantes);
 

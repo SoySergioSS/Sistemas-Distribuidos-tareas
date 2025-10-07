@@ -22,9 +22,6 @@ public class LogActividadRepository {
     public void guardar(LogActividad log) {
         try {
             table.putItem(log);
-        } catch (ResourceNotFoundException e) {
-            // La tabla no existe, puedes manejar esto según necesites
-            System.err.println("Tabla LogsActividad no existe en DynamoDB");
         } catch (Exception e) {
             System.err.println("Error guardando log: " + e.getMessage());
         }

@@ -36,13 +36,14 @@
 <body class="bg-light">
 <nav class="navbar navbar-dark bg-primary">
     <div class="container-fluid">
-        <a class="navbar-brand" href="/">📚 Sistema de Tareas</a>
+        <a class="navbar-brand" href="/">
+            <img src="/unmsm_logo.png" alt="Volver al inicio" style="height: 30px; margin-right: 5px;">
+            Sistema de Tareas</a>
         <span class="text-white">Sistemas Distribuidos</span>
     </div>
 </nav>
 
 <div class="container mt-4">
-    <!-- Mensajes de éxito/error -->
     <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show" role="alert">
         <i class="fas fa-check-circle"></i> <span th:text="${mensaje}"></span>
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
@@ -52,7 +53,6 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 
-    <!-- Formulario para crear tarea -->
     <div class="card mb-4">
         <div class="card-header bg-primary text-white">
             <h5><i class="fas fa-plus-circle"></i> Nueva Tarea</h5>
@@ -94,14 +94,12 @@
         </div>
     </div>
 
-    <!-- Lista de tareas -->
     <h4 class="mb-3"><i class="fas fa-list"></i> Tareas Registradas</h4>
 
     <div th:if="${#lists.isEmpty(tareas)}" class="alert alert-info">
         <i class="fas fa-info-circle"></i> No hay tareas registradas. ¡Crea la primera!
     </div>
 
-    <!-- Tarjetas de tareas -->
     <div th:each="tarea : ${tareas}" class="card mb-3 tarea-card" th:classappend="'estado-' + ${tarea.estado}">
         <div class="card-body">
             <div class="row">
@@ -112,9 +110,8 @@
                     <h5 class="card-title" th:text="${tarea.titulo}">Título de la tarea</h5>
                     <p class="card-text text-muted" th:text="${tarea.descripcion}">Descripción</p>
 
-                    <!-- Enlaces -->
                     <div th:if="${not #lists.isEmpty(tarea.enlaces)}">
-                        <strong>🔗 Enlaces:</strong>
+                        <strong>Enlaces:</strong>
                         <div th:each="enlace : ${tarea.enlaces}" class="enlace-item mt-2">
                             <div>
                                 <span class="badge bg-secondary" th:text="${enlace.tipo}">GITHUB</span>
@@ -129,12 +126,10 @@
                         </div>
                     </div>
 
-                    <!-- Botón para agregar enlace -->
                     <button class="btn btn-sm btn-outline-primary mt-2" type="button" data-bs-toggle="collapse" th:data-bs-target="'#enlaceForm' + ${tarea.id}">
                         <i class="fas fa-link"></i> Agregar Enlace
                     </button>
 
-                    <!-- Formulario para agregar enlace (colapsable) -->
                     <div class="collapse mt-2" th:id="'enlaceForm' + ${tarea.id}">
                         <form th:action="@{/tareas/agregar-enlace/{id}(id=${tarea.id})}" method="post" class="border p-3 rounded bg-light">
                             <div class="row">
@@ -179,7 +174,6 @@
                         </small>
                     </div>
 
-                    <!-- Cambiar estado -->
                     <div class="btn-group mb-2" role="group">
                         <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
                             Cambiar Estado
@@ -207,7 +201,7 @@
                     </div>
 
                     <div>
-                        <!-- Botón editar que NO abre modal, usa un form simple -->
+
                         <a th:href="@{/tareas/editar/{id}(id=${tarea.id})}" class="btn btn-sm btn-warning">
                             <i class="fas fa-edit"></i> Editar
                         </a>
